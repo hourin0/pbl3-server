@@ -1,0 +1,6 @@
+@pbl3_server_HostAddress = http://localhost:5081
+
+GET {{pbl3_server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
