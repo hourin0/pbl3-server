@@ -10,6 +10,7 @@ public class Brand {
 }
 
 public class Vehicle {
+    public int Id {get; set;}
     public int BrandId {get; set;}
     public int TypeId {get; set;}
     public int OwnerId {get; set;}
