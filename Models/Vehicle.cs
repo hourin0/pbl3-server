@@ -9,3 +9,9 @@ public class Brand {
     public string Ten { get; set; }
 }
 
+public class Vehicle {
+    public int BrandId {get; set;}
+    public int TypeId {get; set;}
+    public int OwnerId {get; set;}
+}
+
