@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MySql.EntityFrameworkCore.Extensions;
 
 namespace pbl3;
 public class ToLam : DbContext {
@@ -10,6 +11,11 @@ public class ToLam : DbContext {
     public DbSet<Models.Vehicle> Vehicles {get; set;}
     public DbSet<Models.Type> Types {get; set;}
     public DbSet<Models.Brand> Brands {get; set;}
+
+    protected override void OnConfiguring(DbContextOptionsBuilder opt)
+    {
+        opt.UseMySQL(new Connect().ToString());
+    }
 
     protected override void OnModelCreating(ModelBuilder mod)
     {
