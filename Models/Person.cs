@@ -4,5 +4,7 @@ public class Person {
     public string HoTen {get; set;}
     public string DiaChi {get; set;}
     public string SDT {get; set;}
+
+    public virtual ICollection<Report> Reports {get; set;}
 }
 

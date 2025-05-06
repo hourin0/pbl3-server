@@ -4,8 +4,12 @@ public class Report {
     public string PersonId {get; set;}
     public string PoliceId {get; set;}
     public int VehicleId {get; set;}
-    public DateOnly NgayLap;
-    public string DiaDiem;
-    public int TongPhat;
+    public DateOnly NgayLap {get; set;}
+    public string DiaDiem {get; set;}
+    public int TongPhat {get; set;}
+
+    public virtual Person Person {get; set;}
+    public virtual Vehicle Vehicle {get; set;}
+    public virtual Police Police {get; set;}
 }
 
