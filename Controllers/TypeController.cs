@@ -10,6 +10,12 @@ public class TypeController : ControllerBase {
         _db = db;
     }
 
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Models.Type>> GetTypes(int id)
+    {
+        return await _db.Types.FirstOrDefaultAsync(e => e.Id == id);
+    }
+
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Type>>> GetTypes()
     {

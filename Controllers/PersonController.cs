@@ -10,6 +10,12 @@ public class PersonController : ControllerBase {
         _db = db;
     }
 
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Models.Person>> GetTypes(string id)
+    {
+        return await _db.People.FirstOrDefaultAsync(e => e.CCCD == id);
+    }
+
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Person>>> GetTypes()
     {
