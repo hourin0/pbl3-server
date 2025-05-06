@@ -1,3 +1,15 @@
+using pbl3;
+
+string? mode = Environment.GetEnvironmentVariable("HR_DB_MODE");
+if (mode == "seed") {
+    ToLam db = new ToLam();
+    db.Database.EnsureDeleted();
+    db.Database.EnsureCreated();
+
+    Console.WriteLine("Seeded database. Now run without HR_DB_MODE");
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
