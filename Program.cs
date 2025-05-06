@@ -5,6 +5,7 @@ if (mode == "seed") {
     ToLam db = new ToLam();
     db.Database.EnsureDeleted();
     db.Database.EnsureCreated();
+    Seed.Database(db);
 
     Console.WriteLine("Seeded database. Now run without HR_DB_MODE");
     return;
