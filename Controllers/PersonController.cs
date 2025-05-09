@@ -13,13 +13,16 @@ public class PersonController : ControllerBase {
     [HttpGet("{id}")]
     public async Task<ActionResult<Models.Person>> GetTypes(string id)
     {
-        return await _db.People.FirstOrDefaultAsync(e => e.CCCD == id);
+        var person = await _db.People.FindAsync(id);
+        if (person != null)
+            return Ok(person);
+        return NotFound();
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Person>>> GetTypes()
     {
-        return await _db.Set<Models.Person>().ToListAsync();
+        return Ok(await _db.Set<Models.Person>().ToListAsync());
     }
 
     private ToLam _db;
