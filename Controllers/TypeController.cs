@@ -13,13 +13,16 @@ public class TypeController : ControllerBase {
     [HttpGet("{id}")]
     public async Task<ActionResult<Models.Type>> GetTypes(int id)
     {
-        return await _db.Types.FirstOrDefaultAsync(e => e.Id == id);
+        var type = await _db.Types.FindAsync(id);
+        if (type != null)
+            return Ok(type);
+        return NotFound();
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Type>>> GetTypes()
     {
-        return await _db.Set<Models.Type>().ToListAsync();
+        return Ok(await _db.Set<Models.Type>().ToListAsync());
     }
 
     private ToLam _db;
