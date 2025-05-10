@@ -34,12 +34,19 @@ public class Seed {
         string last_name = _last_names[r.Next(_last_names.Length)];
 
         int part_count = r.Next(2, 5);
+
+        // History buffer to avoid repeating characters in name.
+        List<int> hist = new List<int>();
+
         List<string> name = new List<string>{ last_name };
         for (int i=1; i<part_count-1; i++) {
+            int rand = r.Next(_middle_names.Length);
+            while (hist.Contains(rand))
+                rand = r.Next(_middle_names.Length);
+            hist.Add(rand);
             string middle_name = _middle_names[r.Next(_middle_names.Length)];
             name.Add(middle_name);
         }
-
         name.Add(first_name);
 
         return String.Join(" ", name);
