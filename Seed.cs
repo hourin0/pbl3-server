@@ -28,20 +28,49 @@ public class Seed {
         return province + rest;
     }
 
+    public static string Name(Random r)
+    {
+        string first_name = _first_names[r.Next(_first_names.Length)];
+        string last_name = _last_names[r.Next(_last_names.Length)];
+
+        int part_count = r.Next(2, 5);
+        List<string> name = new List<string>{ last_name };
+        for (int i=1; i<part_count-1; i++) {
+            string middle_name = _middle_names[r.Next(_middle_names.Length)];
+            name.Add(middle_name);
+        }
+
+        name.Add(first_name);
+
+        return String.Join(" ", name);
+    }
+
     public static Models.Person Person(Random r)
     {
-        string[] first_names = {"Nanashi"};
-        string[] last_names = {"Nanashi"};
-
         return new Models.Person {
             CCCD = CitizenId(r),
-
-            HoTen = first_names[r.NextInt64(first_names.Length)]
-                + " " + last_names[r.NextInt64(last_names.Length)],
-
+            HoTen = Name(r),
             DiaChi = "Da Nang",
             SDT = "0000000000",
         };
     }
+
+    private static string[] _last_names = new string[] {
+        "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ",
+        "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đào", "Mai", "Trịnh"
+    };
+
+    private static string[] _middle_names = new string[] {
+        "Văn", "Thị", "Hữu", "Đức", "Hoàng", "Minh", "Quang", "Thành", "Thanh",
+        "Tuấn", "Công", "Xuân", "Hồng", "Thị", "Ngọc", "Quốc", "Anh", "Đình",
+        "Đức", "Thu", "Phương", "Hải", "Viết", "Kim", "Trọng", "Tấn"
+    };
+
+    private static string[] _first_names = new string[] {
+        "An", "Bình", "Cường", "Dũng", "Em", "Phúc", "Giang", "Hà", "Hải",
+        "Hưng", "Khoa", "Linh", "Minh", "Nam", "Phong", "Quân", "Sơn", "Thắng",
+        "Tú", "Uy", "Việt", "Xuân", "Yến", "Anh", "Bảo", "Châu", "Duy", "Đạt",
+        "Huy", "Khánh", "Lâm", "Mai", "Nhung", "Phương", "Quỳnh", "Thảo", "Uyên"
+    };
 }
 
