@@ -36,14 +36,15 @@ public class Seed {
         int part_count = r.Next(2, 5);
 
         // History buffer to avoid repeating characters in name.
-        List<int> hist = new List<int>();
+        HashSet<int> hist = new HashSet<int>();
 
         List<string> name = new List<string>{ last_name };
         for (int i=1; i<part_count-1; i++) {
-            int rand = r.Next(_middle_names.Length);
-            while (hist.Contains(rand))
+            int rand;
+            do {
                 rand = r.Next(_middle_names.Length);
-            hist.Add(rand);
+            } while (!hist.Add(rand));
+
             string middle_name = _middle_names[rand];
             name.Add(middle_name);
         }
