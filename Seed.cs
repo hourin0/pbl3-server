@@ -56,21 +56,24 @@ public class Seed {
     }
 
     private static string[] _last_names = new string[] {
-        "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ",
-        "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đào", "Mai", "Trịnh"
+        "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan",
+        "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương",
+        "Lý", "Đào", "Mai", "Trịnh"
     };
 
     private static string[] _middle_names = new string[] {
-        "Văn", "Thị", "Hữu", "Đức", "Hoàng", "Minh", "Quang", "Thành", "Thanh",
-        "Tuấn", "Công", "Xuân", "Hồng", "Thị", "Ngọc", "Quốc", "Anh", "Đình",
-        "Đức", "Thu", "Phương", "Hải", "Viết", "Kim", "Trọng", "Tấn"
+        "Văn", "Thị", "Hữu", "Đức", "Hoàng", "Minh", "Quang",
+        "Thành", "Thanh", "Tuấn", "Công", "Xuân", "Hồng", "Thị",
+        "Ngọc", "Quốc", "Anh", "Đình", "Đức", "Thu", "Phương",
+        "Hải", "Viết", "Kim", "Trọng", "Tấn"
     };
 
     private static string[] _first_names = new string[] {
-        "An", "Bình", "Cường", "Dũng", "Em", "Phúc", "Giang", "Hà", "Hải",
-        "Hưng", "Khoa", "Linh", "Minh", "Nam", "Phong", "Quân", "Sơn", "Thắng",
-        "Tú", "Uy", "Việt", "Xuân", "Yến", "Anh", "Bảo", "Châu", "Duy", "Đạt",
-        "Huy", "Khánh", "Lâm", "Mai", "Nhung", "Phương", "Quỳnh", "Thảo", "Uyên"
+        "An", "Bình", "Cường", "Dũng", "Em", "Phúc", "Giang", "Hà",
+        "Hải", "Hưng", "Khoa", "Linh", "Minh", "Nam", "Phong", "Quân",
+        "Sơn", "Thắng", "Tú", "Uy", "Việt", "Xuân", "Yến", "Anh",
+        "Bảo", "Châu", "Duy", "Đạt", "Huy", "Khánh", "Lâm", "Mai",
+        "Nhung", "Phương", "Quỳnh", "Thảo", "Uyên"
     };
 }
 
