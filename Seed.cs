@@ -44,7 +44,7 @@ public class Seed {
             while (hist.Contains(rand))
                 rand = r.Next(_middle_names.Length);
             hist.Add(rand);
-            string middle_name = _middle_names[r.Next(_middle_names.Length)];
+            string middle_name = _middle_names[rand];
             name.Add(middle_name);
         }
         name.Add(first_name);
