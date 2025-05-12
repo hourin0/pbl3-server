@@ -11,7 +11,7 @@ public class TypeController : ControllerBase {
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Models.Type>> GetType(int id)
+    public async Task<ActionResult<Models.Type>> Get(int id)
     {
         var type = await _db.Types.FindAsync(id);
         if (type != null)
@@ -20,13 +20,13 @@ public class TypeController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Models.Type>>> GetTypes()
+    public async Task<ActionResult<IEnumerable<Models.Type>>> Get()
     {
         return Ok(await _db.Set<Models.Type>().ToListAsync());
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteType(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var type = await _db.Types.FindAsync(id);
 

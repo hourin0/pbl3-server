@@ -11,7 +11,7 @@ public class PersonController : ControllerBase {
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Models.Person>> GetPerson(string id)
+    public async Task<ActionResult<Models.Person>> Get(string id)
     {
         var person = await _db.People.FindAsync(id);
         if (person != null)
@@ -20,13 +20,13 @@ public class PersonController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Models.Person>>> GetPerson()
+    public async Task<ActionResult<IEnumerable<Models.Person>>> Get()
     {
         return Ok(await _db.Set<Models.Person>().ToListAsync());
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeletePerson(string id)
+    public async Task<IActionResult> Delete(string id)
     {
         var person = await _db.People.FindAsync(id);
 
