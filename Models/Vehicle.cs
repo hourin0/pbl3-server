@@ -14,5 +14,12 @@ public class Vehicle {
     required public int BrandId {get; set;}
     required public int TypeId {get; set;}
     required public int OwnerId {get; set;}
+
+    required public virtual Brand Brand {get; set;}
+    required public virtual Type Type {get; set;}
+    required public virtual Person Owner {get; set;}
+
+    public virtual ICollection<Report> Reports {get; set;}
+    = new List<Report>();
 }
 
