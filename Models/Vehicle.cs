@@ -2,11 +2,17 @@ namespace pbl3.Models;
 public class Type {
     public int Id {get; set;}
     required public string Ten { get; set; }
+
+    public virtual ICollection<Vehicle> Vehicles {get; set;}
+    = new List<Vehicle>();
 }
 
 public class Brand {
     public int Id {get; set;}
     required public string Ten { get; set; }
+
+    public virtual ICollection<Vehicle> Vehicles {get; set;}
+    = new List<Vehicle>();
 }
 
 public class Vehicle {
