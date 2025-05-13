@@ -11,7 +11,7 @@ public class VehicleController : ControllerBase {
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Models.Vehicle>> Get(int id)
+    public async Task<ActionResult<Models.Vehicle>> Get(string id)
     {
         var type = await _db.Vehicles.FindAsync(id);
         if (type != null)
@@ -26,7 +26,7 @@ public class VehicleController : ControllerBase {
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(string id)
     {
         var type = await _db.Vehicles.FindAsync(id);
 
