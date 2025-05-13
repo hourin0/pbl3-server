@@ -129,14 +129,14 @@ public class ToLam : DbContext {
             .HasKey(e => new {e.ReportId, e.ViolationId});
 
         mod.Entity<Models.ReportInfo>()
-            .HasOne<Models.Report>()
-            .WithMany()
+            .HasOne(e => e.Report)
+            .WithMany(e => e.ReportInfos)
             .HasForeignKey(e => e.ReportId)
             .OnDelete(DeleteBehavior.Cascade);
 
         mod.Entity<Models.ReportInfo>()
-            .HasOne<Models.Report>()
-            .WithMany()
+            .HasOne(e => e.Violation)
+            .WithMany(e => e.ReportInfos)
             .HasForeignKey(e => e.ViolationId)
             .OnDelete(DeleteBehavior.Cascade);
     }

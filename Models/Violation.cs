@@ -4,5 +4,8 @@ public class Violation {
     required public string MoTa {get; set;}
     required public int MucPhat {get; set;}
     required public int DiemTru {get; set;}
+
+    public virtual ICollection<ReportInfo> ReportInfos {get; set;}
+    = new List<ReportInfo>();
 }
 

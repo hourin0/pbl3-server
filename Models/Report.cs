@@ -11,5 +11,7 @@ public class Report {
     required public virtual Person Person {get; set;}
     required public virtual Vehicle Vehicle {get; set;}
     required public virtual Police Police {get; set;}
+    public virtual ICollection<ReportInfo> ReportInfos {get; set;}
+    = new List<ReportInfo>();
 }
 
