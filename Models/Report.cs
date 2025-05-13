@@ -1,15 +1,15 @@
 namespace pbl3.Models;
 public class Report {
-    public int Id {get; set;}
-    public string PersonId {get; set;}
-    public string PoliceId {get; set;}
-    public string VehicleId {get; set;}
-    public DateOnly NgayLap {get; set;}
-    public string DiaDiem {get; set;}
+    required public int Id {get; set;}
+    required public string PersonId {get; set;}
+    required public string PoliceId {get; set;}
+    required public string VehicleId {get; set;}
+    required public DateOnly NgayLap {get; set;}
+    required public string DiaDiem {get; set;}
     public int TongPhat {get; set;}
 
-    public virtual Person Person {get; set;}
-    public virtual Vehicle Vehicle {get; set;}
-    public virtual Police Police {get; set;}
+    required public virtual Person Person {get; set;}
+    required public virtual Vehicle Vehicle {get; set;}
+    required public virtual Police Police {get; set;}
 }
 
