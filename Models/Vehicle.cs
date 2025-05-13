@@ -1,18 +1,18 @@
 namespace pbl3.Models;
 public class Type {
     public int Id {get; set;}
-    public string Ten { get; set; }
+    required public string Ten { get; set; }
 }
 
 public class Brand {
     public int Id {get; set;}
-    public string Ten { get; set; }
+    required public string Ten { get; set; }
 }
 
 public class Vehicle {
-    public string Id {get; set;}
-    public int BrandId {get; set;}
-    public int TypeId {get; set;}
-    public int OwnerId {get; set;}
+    required public string Id {get; set;}
+    required public int BrandId {get; set;}
+    required public int TypeId {get; set;}
+    required public int OwnerId {get; set;}
 }
 
