@@ -3,6 +3,7 @@ using MySql.EntityFrameworkCore.Extensions;
 
 namespace pbl3;
 public class ToLam : DbContext {
+#pragma warning disable CS8618
     public DbSet<Models.ReportInfo> ReportInfos {get; set;}
     public DbSet<Models.Report> Reports {get; set;}
     public DbSet<Models.Violation> Violations {get; set;}
@@ -11,6 +12,7 @@ public class ToLam : DbContext {
     public DbSet<Models.Vehicle> Vehicles {get; set;}
     public DbSet<Models.Type> Types {get; set;}
     public DbSet<Models.Brand> Brands {get; set;}
+#pragma warning restore CS8618
 
     protected override void OnConfiguring(DbContextOptionsBuilder opt)
     {
@@ -38,14 +40,14 @@ public class ToLam : DbContext {
             .HasKey(e => e.Id);
 
         mod.Entity<Models.Vehicle>()
-            .HasOne<Models.Brand>()
-            .WithOne()
-            .HasForeignKey<Models.Vehicle>(e => e.BrandId);
+            .HasOne(e => e.Brand)
+            .WithMany(e => e.Vehicles)
+            .HasForeignKey(e => e.BrandId);
 
         mod.Entity<Models.Vehicle>()
-            .HasOne<Models.Type>()
-            .WithOne()
-            .HasForeignKey<Models.Vehicle>(e => e.TypeId);
+            .HasOne(e => e.Type)
+            .WithMany(e => e.Vehicles)
+            .HasForeignKey(e => e.TypeId);
 
         // Models.Person
         mod.Entity<Models.Person>()
@@ -65,7 +67,7 @@ public class ToLam : DbContext {
         mod.Entity<Models.Police>()
             .HasKey(e => e.Id);
         mod.Entity<Models.Police>()
-            .HasOne<Models.Person>()
+            .HasOne(e => e.Person)
             .WithOne()
             .HasForeignKey<Models.Police>(e => e.Id);
 
@@ -98,19 +100,19 @@ public class ToLam : DbContext {
             .HasKey(e => e.Id);
 
         mod.Entity<Models.Report>()
-            .HasOne<Models.Person>()
-            .WithOne()
-            .HasForeignKey<Models.Report>(e => e.PersonId);
+            .HasOne(e => e.Person)
+            .WithMany(e => e.Reports)
+            .HasForeignKey(e => e.PersonId);
 
         mod.Entity<Models.Report>()
-            .HasOne<Models.Police>()
-            .WithOne()
-            .HasForeignKey<Models.Report>(e => e.PoliceId);
+            .HasOne(e => e.Police)
+            .WithMany(e => e.Reports)
+            .HasForeignKey(e => e.PoliceId);
 
         mod.Entity<Models.Report>()
-            .HasOne<Models.Vehicle>()
-            .WithOne()
-            .HasForeignKey<Models.Report>(e => e.VehicleId);
+            .HasOne(e => e.Vehicle)
+            .WithMany(e => e.Reports)
+            .HasForeignKey(e => e.VehicleId);
 
         mod.Entity<Models.Report>()
             .Property(e => e.NgayLap)
@@ -127,14 +129,14 @@ public class ToLam : DbContext {
             .HasKey(e => new {e.ReportId, e.ViolationId});
 
         mod.Entity<Models.ReportInfo>()
-            .HasOne<Models.Report>()
-            .WithMany()
+            .HasOne(e => e.Report)
+            .WithMany(e => e.ReportInfos)
             .HasForeignKey(e => e.ReportId)
             .OnDelete(DeleteBehavior.Cascade);
 
         mod.Entity<Models.ReportInfo>()
-            .HasOne<Models.Report>()
-            .WithMany()
+            .HasOne(e => e.Violation)
+            .WithMany(e => e.ReportInfos)
             .HasForeignKey(e => e.ViolationId)
             .OnDelete(DeleteBehavior.Cascade);
     }
