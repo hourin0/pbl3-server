@@ -1,0 +1,103 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace pbl3.Controllers;
+[ApiController]
+[Route("api/[controller]")]
+public class ReportInfoController : ControllerBase {
+    public ReportInfoController(ToLam db)
+    {
+        _db = db;
+    }
+
+    [HttpGet("{reportId}/{violationId}")]
+    public async Task<ActionResult<Models.ReportInfo>> Get(int reportId, int violationId)
+    {
+        var reportInfo = await _db.ReportInfos.FindAsync(reportId, violationId);
+        if (reportInfo != null)
+            return Ok(reportInfo);
+        return NotFound();
+    }
+
+    [HttpGet("report/{reportId}")]
+    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> GetByReport(int reportId)
+    {
+        var reportInfos = await _db.ReportInfos
+            .Where(ri => ri.ReportId == reportId)
+            .ToListAsync();
+
+        if (reportInfos.Any())
+            return Ok(reportInfos);
+        
+        return NotFound();
+    }
+
+    [HttpGet("violation/{violationId}")]
+    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> GetByViolation(int violationId)
+    {
+        var reportInfos = await _db.ReportInfos
+            .Where(ri => ri.ViolationId == violationId)
+            .ToListAsync();
+
+        if (reportInfos.Any())
+            return Ok(reportInfos);
+        
+        return NotFound();
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> Get()
+    {
+        return Ok(await _db.Set<Models.ReportInfo>().ToListAsync());
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Models.ReportInfo>> Post(Models.ReportInfo reportInfo)
+    {
+        _db.ReportInfos.Add(reportInfo);
+        
+        try 
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            if (await ReportInfoExists(reportInfo.ReportId, reportInfo.ViolationId))
+            {
+                return Conflict();
+            }
+            else
+            {
+                throw;
+            }
+        }
+        
+        return CreatedAtAction(
+            nameof(Get), 
+            new { reportId = reportInfo.ReportId, violationId = reportInfo.ViolationId }, 
+            reportInfo
+        );
+    }
+
+    [HttpDelete("{reportId}/{violationId}")]
+    public async Task<IActionResult> Delete(int reportId, int violationId)
+    {
+        var reportInfo = await _db.ReportInfos.FindAsync(reportId, violationId);
+
+        if (reportInfo != null) {
+            _db.ReportInfos.Remove(reportInfo);
+            await _db.SaveChangesAsync();
+            return NoContent();
+        }
+
+        return NotFound();
+    }
+
+    private async Task<bool> ReportInfoExists(int reportId, int violationId)
+    {
+        return await _db.ReportInfos.AnyAsync(ri => 
+            ri.ReportId == reportId && ri.ViolationId == violationId);
+    }
+
+    private ToLam _db;
+}
