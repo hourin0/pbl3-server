@@ -126,6 +126,10 @@ public class ToLam : DbContext {
         mod.Entity<Models.Report>()
             .Property(e => e.TongPhat)
             .IsRequired();
+        mod.Entity<Models.Report>()
+            .Property(e => e.TrangThai)
+            .HasConversion<int>()
+            .IsRequired();
 
         // Models.ReportInfo
         mod.Entity<Models.ReportInfo>()
