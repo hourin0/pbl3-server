@@ -30,7 +30,7 @@ public class PoliceController : ControllerBase {
     {
         _db.Polices.Add(police);
         await _db.SaveChangesAsync();
-        
+
         return CreatedAtAction(nameof(Get), new { id = police.Id }, police);
     }
 

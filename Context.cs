@@ -80,6 +80,9 @@ public class ToLam : DbContext {
         mod.Entity<Models.Police>()
             .Property(e => e.DonVi)
             .IsRequired();
+        mod.Entity<Models.Police>()
+            .Property(e => e.Pass)
+            .IsRequired();
 
         // Models.Violation
         mod.Entity<Models.Violation>()
