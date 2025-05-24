@@ -26,12 +26,16 @@ public class ViolationController : ControllerBase {
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.Violation>> Post(Models.Violation violation)
+    public async Task<ActionResult<Models.Violation>> Post(
+        Models.Violation violation)
     {
         _db.Violations.Add(violation);
         await _db.SaveChangesAsync();
-        
-        return CreatedAtAction(nameof(Get), new { id = violation.Id }, violation);
+
+        return CreatedAtAction(
+            nameof(Get),
+            new { id = violation.Id }, violation
+        );
     }
 
     [HttpPut("{id}")]

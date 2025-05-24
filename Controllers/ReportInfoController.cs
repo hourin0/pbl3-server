@@ -11,16 +11,20 @@ public class ReportInfoController : ControllerBase {
     }
 
     [HttpGet("{reportId}/{violationId}")]
-    public async Task<ActionResult<Models.ReportInfo>> Get(int reportId, int violationId)
+    public async Task<ActionResult<Models.ReportInfo>> Get(
+        int reportId,
+        int violationId)
     {
-        var reportInfo = await _db.ReportInfos.FindAsync(reportId, violationId);
+        var reportInfo = await _db.ReportInfos
+            .FindAsync(reportId, violationId);
         if (reportInfo != null)
             return Ok(reportInfo);
         return NotFound();
     }
 
     [HttpGet("report/{reportId}")]
-    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> GetByReport(int reportId)
+    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>>
+        GetByReport(int reportId)
     {
         var reportInfos = await _db.ReportInfos
             .Where(ri => ri.ReportId == reportId)
@@ -28,12 +32,13 @@ public class ReportInfoController : ControllerBase {
 
         if (reportInfos.Any())
             return Ok(reportInfos);
-        
+
         return NotFound();
     }
 
     [HttpGet("violation/{violationId}")]
-    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> GetByViolation(int violationId)
+    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>>
+        GetByViolation(int violationId)
     {
         var reportInfos = await _db.ReportInfos
             .Where(ri => ri.ViolationId == violationId)
@@ -41,7 +46,7 @@ public class ReportInfoController : ControllerBase {
 
         if (reportInfos.Any())
             return Ok(reportInfos);
-        
+
         return NotFound();
     }
 
@@ -52,37 +57,40 @@ public class ReportInfoController : ControllerBase {
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.ReportInfo>> Post(Models.ReportInfo reportInfo)
+    public async Task<ActionResult<Models.ReportInfo>> Post(
+        Models.ReportInfo reportInfo)
     {
         _db.ReportInfos.Add(reportInfo);
-        
-        try 
-        {
+
+        try {
             await _db.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            if (await ReportInfoExists(reportInfo.ReportId, reportInfo.ViolationId))
-            {
+        } catch (DbUpdateException) {
+            var exists = await ReportInfoExists(
+                reportInfo.ReportId,
+                reportInfo.ViolationId);
+            if (exists)
                 return Conflict();
-            }
             else
-            {
                 throw;
-            }
         }
-        
+
         return CreatedAtAction(
-            nameof(Get), 
-            new { reportId = reportInfo.ReportId, violationId = reportInfo.ViolationId }, 
+            nameof(Get),
+            new {
+                reportId = reportInfo.ReportId,
+                violationId = reportInfo.ViolationId
+            },
             reportInfo
         );
     }
 
     [HttpDelete("{reportId}/{violationId}")]
-    public async Task<IActionResult> Delete(int reportId, int violationId)
+    public async Task<IActionResult> Delete(
+        int reportId,
+        int violationId)
     {
-        var reportInfo = await _db.ReportInfos.FindAsync(reportId, violationId);
+        var reportInfo = await _db.ReportInfos
+            .FindAsync(reportId, violationId);
 
         if (reportInfo != null) {
             _db.ReportInfos.Remove(reportInfo);
@@ -93,9 +101,11 @@ public class ReportInfoController : ControllerBase {
         return NotFound();
     }
 
-    private async Task<bool> ReportInfoExists(int reportId, int violationId)
+    private async Task<bool> ReportInfoExists(
+        int reportId,
+        int violationId)
     {
-        return await _db.ReportInfos.AnyAsync(ri => 
+        return await _db.ReportInfos.AnyAsync(ri =>
             ri.ReportId == reportId && ri.ViolationId == violationId);
     }
 

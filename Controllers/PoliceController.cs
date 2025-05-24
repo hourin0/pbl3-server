@@ -26,16 +26,22 @@ public class PoliceController : ControllerBase {
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.Police>> Post(Models.Police police)
+    public async Task<ActionResult<Models.Police>> Post(
+        Models.Police police)
     {
         _db.Polices.Add(police);
         await _db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(Get), new { id = police.Id }, police);
+        return CreatedAtAction(
+            nameof(Get),
+            new { id = police.Id }, police
+        );
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Put(string id, Models.Police police)
+    public async Task<IActionResult> Put(
+        string id,
+        Models.Police police)
     {
         if (id != police.Id)
         {
@@ -44,20 +50,14 @@ public class PoliceController : ControllerBase {
 
         _db.Entry(police).State = EntityState.Modified;
 
-        try
-        {
+        try {
             await _db.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException)
-        {
+        catch (DbUpdateConcurrencyException) {
             if (!await PoliceExists(id))
-            {
                 return NotFound();
-            }
             else
-            {
                 throw;
-            }
         }
 
         return NoContent();

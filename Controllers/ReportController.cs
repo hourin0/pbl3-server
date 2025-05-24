@@ -18,7 +18,7 @@ public class ReportController : ControllerBase {
             .Include(r => r.Police)
             .Include(r => r.Vehicle)
             .FirstOrDefaultAsync(r => r.Id == id);
-            
+
         if (report != null)
             return Ok(report);
         return NotFound();
@@ -35,16 +35,22 @@ public class ReportController : ControllerBase {
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.Report>> Post(Models.Report report)
+    public async Task<ActionResult<Models.Report>> Post(
+        Models.Report report)
     {
         _db.Reports.Add(report);
         await _db.SaveChangesAsync();
-        
-        return CreatedAtAction(nameof(Get), new { id = report.Id }, report);
+
+        return CreatedAtAction(
+            nameof(Get),
+            new { id = report.Id }, report
+        );
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, Models.Report report)
+    public async Task<IActionResult> Put(
+        int id,
+        Models.Report report)
     {
         if (id != report.Id)
         {
