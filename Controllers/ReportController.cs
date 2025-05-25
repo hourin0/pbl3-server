@@ -24,16 +24,6 @@ public class ReportController : ControllerBase {
         return NotFound();
     }
 
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Models.Report>>> Get()
-    {
-        return Ok(await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-            .Include(r => r.Vehicle)
-            .ToListAsync());
-    }
-
     [HttpPost]
     public async Task<ActionResult<Models.Report>> Post(
         Models.Report report)
@@ -53,26 +43,18 @@ public class ReportController : ControllerBase {
         Models.Report report)
     {
         if (id != report.Id)
-        {
             return BadRequest();
-        }
 
         _db.Entry(report).State = EntityState.Modified;
 
-        try
-        {
+        try {
             await _db.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException)
-        {
+        catch (DbUpdateConcurrencyException) {
             if (!await ReportExists(id))
-            {
                 return NotFound();
-            }
             else
-            {
                 throw;
-            }
         }
 
         return NoContent();
@@ -92,8 +74,19 @@ public class ReportController : ControllerBase {
         return NotFound();
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Models.Report>>> Get()
+    {
+        return Ok(await _db.Reports
+            .Include(r => r.Person)
+            .Include(r => r.Police)
+            .Include(r => r.Vehicle)
+            .ToListAsync());
+    }
+
     [HttpGet("status/{status}")]
-    public async Task<ActionResult<IEnumerable<Models.Report>>> GetByStatus(Models.Report.Status status)
+    public async Task<ActionResult<IEnumerable<Models.Report>>>
+        GetByStatus(Models.Report.Status status)
     {
         return Ok(await _db.Reports
             .Include(r => r.Person)
@@ -104,7 +97,8 @@ public class ReportController : ControllerBase {
     }
 
     [HttpGet("person/{personId}")]
-    public async Task<ActionResult<IEnumerable<Models.Report>>> GetByPerson(string personId)
+    public async Task<ActionResult<IEnumerable<Models.Report>>>
+        GetByPerson(string personId)
     {
         return Ok(await _db.Reports
             .Include(r => r.Person)
@@ -115,7 +109,8 @@ public class ReportController : ControllerBase {
     }
 
     [HttpGet("police/{policeId}")]
-    public async Task<ActionResult<IEnumerable<Models.Report>>> GetByPolice(string policeId)
+    public async Task<ActionResult<IEnumerable<Models.Report>>>
+        GetByPolice(string policeId)
     {
         return Ok(await _db.Reports
             .Include(r => r.Person)
@@ -125,7 +120,7 @@ public class ReportController : ControllerBase {
             .ToListAsync());
     }
 
-    public class PaymentRequest 
+    public class PaymentRequest
     {
         required public int ReportId { get; set; }
     }
@@ -134,16 +129,16 @@ public class ReportController : ControllerBase {
     public async Task<IActionResult> PayFine(PaymentRequest request)
     {
         var report = await _db.Reports.FindAsync(request.ReportId);
-        
+
         if (report == null)
             return NotFound();
-            
+
         if (report.TrangThai == Models.Report.Status.Closed)
             return BadRequest(new { Message = "Report is already paid" });
-            
+
         report.TrangThai = Models.Report.Status.Closed;
         await _db.SaveChangesAsync();
-        
+
         return Ok(new { Message = "Payment successful", Report = report });
     }
 

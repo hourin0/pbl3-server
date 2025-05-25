@@ -31,7 +31,9 @@ public class AuthController : ControllerBase
     {
         var police = await _db.Polices
             .Include(p => p.Person)
-            .FirstOrDefaultAsync(p => p.Id == request.PoliceId && p.Pass == request.Password);
+            .FirstOrDefaultAsync(
+                p => p.Id == request.PoliceId &&
+                    p.Pass == request.Password);
 
         if (police == null)
             return Unauthorized();
@@ -47,3 +49,4 @@ public class AuthController : ControllerBase
 
     private ToLam _db;
 }
+
