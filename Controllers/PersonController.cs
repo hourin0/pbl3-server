@@ -25,6 +25,39 @@ public class PersonController : ControllerBase {
         return Ok(await _db.Set<Models.Person>().ToListAsync());
     }
 
+    [HttpPost]
+    public async Task<ActionResult<Models.Person>> Post(
+        Models.Person p)
+    {
+        _db.People.Add(p);
+        await _db.SaveChangesAsync();
+
+        return CreatedAtAction(
+            nameof(Get),
+            new { id = p.CCCD }, p
+        );
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Put(string id, Models.Person p)
+    {
+        if (id != p.CCCD)
+            return BadRequest();
+
+        _db.Entry(p).State = EntityState.Modified;
+
+        try {
+            await _db.SaveChangesAsync();
+        } catch (DbUpdateConcurrencyException) {
+            if (!await PersonExists(id))
+                return NotFound();
+            else
+                throw;
+        }
+
+        return NoContent();
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(string id)
     {
@@ -37,6 +70,11 @@ public class PersonController : ControllerBase {
         }
 
         return NotFound();
+    }
+
+    private async Task<bool> PersonExists(string CCCD)
+    {
+        return await _db.People.AnyAsync(e => e.CCCD == CCCD);
     }
 
     private ToLam _db;
