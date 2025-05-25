@@ -26,7 +26,7 @@ public class TypeController : ControllerBase {
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.Person>> Post(
+    public async Task<ActionResult<Models.Type>> Post(
         Models.Type type)
     {
         _db.Types.Add(type);
