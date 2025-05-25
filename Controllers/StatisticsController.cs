@@ -1,24 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+using pbl3.Dto;
+
 namespace pbl3.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StatisticsController : ControllerBase
-{
+public class StatisticsController : ControllerBase {
     public StatisticsController(ToLam db)
     {
         _db = db;
-    }
-
-    public class StatisticSummary
-    {
-        public int TotalReports { get; set; }
-        public int OpenReports { get; set; }
-        public int ClosedReports { get; set; }
-        public int TotalFineAmount { get; set; }
-        public int TotalViolations { get; set; }
     }
 
     [HttpGet("summary")]
@@ -45,12 +37,6 @@ public class StatisticsController : ControllerBase
             TotalFineAmount = totalFineAmount,
             TotalViolations = totalViolations
         };
-    }
-
-    public class DateRangeQuery
-    {
-        required public DateOnly StartDate { get; set; }
-        required public DateOnly EndDate { get; set; }
     }
 
     [HttpPost("date-range")]
