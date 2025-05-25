@@ -53,7 +53,9 @@ public class VehicleController : ControllerBase {
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Put(string id, Models.Vehicle vehicle)
+    public async Task<IActionResult> Put(
+        string id,
+        Models.Vehicle vehicle)
     {
         if (id != vehicle.Id)
             return BadRequest();
