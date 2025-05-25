@@ -39,6 +39,42 @@ public class VehicleController : ControllerBase {
         return NotFound();
     }
 
+    [HttpPost]
+    public async Task<ActionResult<Models.Vehicle>> Post(
+        Models.Vehicle vehicle)
+    {
+        _db.Vehicles.Add(vehicle);
+        await _db.SaveChangesAsync();
+
+        return CreatedAtAction(
+            nameof(Get),
+            new { id = vehicle.Id }, vehicle
+        );
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Put(string id, Models.Vehicle vehicle)
+    {
+        if (id != vehicle.Id)
+            return BadRequest();
+
+        _db.Entry(vehicle).State = EntityState.Modified;
+
+        try {
+            await _db.SaveChangesAsync();
+        } catch (DbUpdateConcurrencyException) {
+            if (!await VehicleExists(id))
+                return NotFound();
+            else
+                throw;
+        }
+
+        return NoContent();
+    }
+
+    private async Task<bool> VehicleExists(string id)
+        => await _db.Vehicles.AnyAsync(e => e.Id == id);
+
     private ToLam _db;
 }
 

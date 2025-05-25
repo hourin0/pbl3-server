@@ -92,6 +92,61 @@ public class ReportController : ControllerBase {
         return NotFound();
     }
 
+    [HttpGet("status/{status}")]
+    public async Task<ActionResult<IEnumerable<Models.Report>>> GetByStatus(Models.Report.Status status)
+    {
+        return Ok(await _db.Reports
+            .Include(r => r.Person)
+            .Include(r => r.Police)
+            .Include(r => r.Vehicle)
+            .Where(r => r.TrangThai == status)
+            .ToListAsync());
+    }
+
+    [HttpGet("person/{personId}")]
+    public async Task<ActionResult<IEnumerable<Models.Report>>> GetByPerson(string personId)
+    {
+        return Ok(await _db.Reports
+            .Include(r => r.Person)
+            .Include(r => r.Police)
+            .Include(r => r.Vehicle)
+            .Where(r => r.PersonId == personId)
+            .ToListAsync());
+    }
+
+    [HttpGet("police/{policeId}")]
+    public async Task<ActionResult<IEnumerable<Models.Report>>> GetByPolice(string policeId)
+    {
+        return Ok(await _db.Reports
+            .Include(r => r.Person)
+            .Include(r => r.Police)
+            .Include(r => r.Vehicle)
+            .Where(r => r.PoliceId == policeId)
+            .ToListAsync());
+    }
+
+    public class PaymentRequest 
+    {
+        required public int ReportId { get; set; }
+    }
+
+    [HttpPost("pay")]
+    public async Task<IActionResult> PayFine(PaymentRequest request)
+    {
+        var report = await _db.Reports.FindAsync(request.ReportId);
+        
+        if (report == null)
+            return NotFound();
+            
+        if (report.TrangThai == Models.Report.Status.Closed)
+            return BadRequest(new { Message = "Report is already paid" });
+            
+        report.TrangThai = Models.Report.Status.Closed;
+        await _db.SaveChangesAsync();
+        
+        return Ok(new { Message = "Payment successful", Report = report });
+    }
+
     private async Task<bool> ReportExists(int id)
     {
         return await _db.Reports.AnyAsync(e => e.Id == id);
