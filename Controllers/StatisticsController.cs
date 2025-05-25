@@ -25,8 +25,15 @@ public class StatisticsController : ControllerBase
     public async Task<ActionResult<StatisticSummary>> GetSummary()
     {
         var totalReports = await _db.Reports.CountAsync();
-        var openReports = await _db.Reports.CountAsync(r => r.TrangThai == Models.Report.Status.Open);
-        var closedReports = await _db.Reports.CountAsync(r => r.TrangThai == Models.Report.Status.Closed);
+
+        var openReports = await _db.Reports.CountAsync(
+            r => r.TrangThai == Models.Report.Status.Open
+        );
+
+        var closedReports = await _db.Reports.CountAsync(
+            r => r.TrangThai == Models.Report.Status.Closed
+        );
+
         var totalFineAmount = await _db.Reports.SumAsync(r => r.TongPhat);
         var totalViolations = await _db.ReportInfos.CountAsync();
 
@@ -47,10 +54,13 @@ public class StatisticsController : ControllerBase
     }
 
     [HttpPost("date-range")]
-    public async Task<ActionResult<StatisticSummary>> GetByDateRange(DateRangeQuery query)
+    public async Task<ActionResult<StatisticSummary>>
+        GetByDateRange(DateRangeQuery query)
     {
         var reports = await _db.Reports
-            .Where(r => r.NgayLap >= query.StartDate && r.NgayLap <= query.EndDate)
+            .Where(r =>
+                r.NgayLap >= query.StartDate &&
+                r.NgayLap <= query.EndDate)
             .ToListAsync();
 
         var reportIds = reports.Select(r => r.Id).ToList();
@@ -61,35 +71,36 @@ public class StatisticsController : ControllerBase
         return new StatisticSummary
         {
             TotalReports = reports.Count,
-            OpenReports = reports.Count(r => r.TrangThai == Models.Report.Status.Open),
-            ClosedReports = reports.Count(r => r.TrangThai == Models.Report.Status.Closed),
+            OpenReports = reports.Count(
+                r => r.TrangThai == Models.Report.Status.Open),
+            ClosedReports = reports.Count(
+                r => r.TrangThai == Models.Report.Status.Closed),
             TotalFineAmount = reports.Sum(r => r.TongPhat),
             TotalViolations = violations
         };
     }
 
     [HttpGet("top-violations")]
-    public async Task<ActionResult<IEnumerable<object>>> GetTopViolations()
+    public async Task<ActionResult<IEnumerable<object>>>
+        GetTopViolations()
     {
         var topViolations = await _db.ReportInfos
             .GroupBy(ri => ri.ViolationId)
-            .Select(g => new 
-            { 
-                ViolationId = g.Key, 
-                Count = g.Count() 
+            .Select(g => new
+            {
+                ViolationId = g.Key,
+                Count = g.Count()
             })
             .OrderByDescending(x => x.Count)
             .Take(10)
             .ToListAsync();
 
         var result = new List<object>();
-        foreach (var item in topViolations)
-        {
-            var violation = await _db.Violations.FindAsync(item.ViolationId);
-            if (violation != null)
-            {
-                result.Add(new
-                {
+        foreach (var item in topViolations) {
+            var violation = await _db.Violations
+                .FindAsync(item.ViolationId);
+            if (violation != null) {
+                result.Add(new {
                     Id = violation.Id,
                     MoTa = violation.MoTa,
                     MucPhat = violation.MucPhat,
@@ -104,3 +115,4 @@ public class StatisticsController : ControllerBase
 
     private ToLam _db;
 }
+
