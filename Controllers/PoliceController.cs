@@ -10,19 +10,18 @@ public class PoliceController : ControllerBase {
         _db = db;
     }
 
+    [HttpGet]
+    public async Task<ActionResult<Models.Police>> Get()
+        => Ok(await IncludePolices().ToListAsync());
+
     [HttpGet("{id}")]
     public async Task<ActionResult<Models.Police>> Get(string id)
     {
-        var police = await _db.Polices.FindAsync(id);
+        var police = await IncludePolices()
+            .FirstOrDefaultAsync(p => p.Id == id);
         if (police != null)
             return Ok(police);
         return NotFound();
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Models.Police>>> Get()
-    {
-        return Ok(await _db.Set<Models.Police>().ToListAsync());
     }
 
     [HttpPost]
@@ -76,6 +75,9 @@ public class PoliceController : ControllerBase {
 
         return NotFound();
     }
+
+    private IQueryable<Models.Police> IncludePolices()
+        => _db.Polices.Include(p => p.Person);
 
     private async Task<bool> PoliceExists(string id)
     {
