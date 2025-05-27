@@ -10,20 +10,6 @@ public class ReportController : ControllerBase {
         _db = db;
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Models.Report>> Get(int id)
-    {
-        var report = await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-            .Include(r => r.Vehicle)
-            .FirstOrDefaultAsync(r => r.Id == id);
-
-        if (report != null)
-            return Ok(report);
-        return NotFound();
-    }
-
     [HttpPost]
     public async Task<ActionResult<Models.Report>> Post(
         Models.Report report)
@@ -74,24 +60,26 @@ public class ReportController : ControllerBase {
         return NotFound();
     }
 
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Models.Report>> Get(int id)
+    {
+        var report = await IncludeReports()
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (report != null)
+            return Ok(report);
+        return NotFound();
+    }
+
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Report>>> Get()
-    {
-        return Ok(await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-            .Include(r => r.Vehicle)
-            .ToListAsync());
-    }
+        => Ok(await IncludeReports().ToListAsync());
 
     [HttpGet("status/{status}")]
     public async Task<ActionResult<IEnumerable<Models.Report>>>
         GetByStatus(Models.Report.Status status)
     {
-        return Ok(await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-            .Include(r => r.Vehicle)
+        return Ok(await IncludeReports()
             .Where(r => r.TrangThai == status)
             .ToListAsync());
     }
@@ -100,10 +88,7 @@ public class ReportController : ControllerBase {
     public async Task<ActionResult<IEnumerable<Models.Report>>>
         GetByPerson(string personId)
     {
-        return Ok(await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-            .Include(r => r.Vehicle)
+        return Ok(await IncludeReports()
             .Where(r => r.PersonId == personId)
             .ToListAsync());
     }
@@ -112,10 +97,7 @@ public class ReportController : ControllerBase {
     public async Task<ActionResult<IEnumerable<Models.Report>>>
         GetByPolice(string policeId)
     {
-        return Ok(await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-            .Include(r => r.Vehicle)
+        return Ok(await IncludeReports()
             .Where(r => r.PoliceId == policeId)
             .ToListAsync());
     }
@@ -141,6 +123,12 @@ public class ReportController : ControllerBase {
 
         return Ok(new { Message = "Payment successful", Report = report });
     }
+
+    private IQueryable<Models.Report> IncludeReports()
+        => _db.Reports
+            .Include(r => r.Person)
+            .Include(r => r.Police)
+            .Include(r => r.Vehicle);
 
     private async Task<bool> ReportExists(int id)
     {
