@@ -8,7 +8,18 @@ public class Seed {
         db.Add(new Models.Type() { Ten = "Xe o to" });
         db.Add(new Models.Type() { Ten = "Xe tai" });
         db.Add(new Models.Type() { Ten = "Xe container" });
+        db.Add(new Models.Type() { Ten = "May bay truc thang" });
+        db.Add(new Models.Type() { Ten = "Dive bomber" });
         db.Add(new Models.Type() { Ten = "Xe tang" });
+
+        db.Add(new Models.Brand() { Ten = "Honda" });
+        db.Add(new Models.Brand() { Ten = "Toyota"});
+
+        db.Add(new Models.Violation {
+            MoTa = "Khung bo",
+            MucPhat = 900000000,
+            DiemTru = 10
+        });
 
         Random r = new Random();
         for (int i=0; i<10; i++)
