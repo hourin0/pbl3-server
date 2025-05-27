@@ -6,7 +6,7 @@ public class Police {
     required public string DonVi {get; set;}
     required public string Pass {get; set;}
 
-    required public virtual Person Person {get; set;}
+    public virtual Person? Person {get; set;}
     public virtual ICollection<Report> Reports {get; set;}
     = new List<Report>();
 }

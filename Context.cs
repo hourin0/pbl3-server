@@ -49,6 +49,11 @@ public class ToLam : DbContext {
             .WithMany(e => e.Vehicles)
             .HasForeignKey(e => e.TypeId);
 
+        mod.Entity<Models.Vehicle>()
+            .HasOne(e => e.Owner)
+            .WithMany(e => e.Vehicles)
+            .HasForeignKey(e => e.OwnerId);
+
         // Models.Person
         mod.Entity<Models.Person>()
             .HasKey(e => e.CCCD);

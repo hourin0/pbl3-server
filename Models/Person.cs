@@ -7,5 +7,8 @@ public class Person {
 
     public virtual ICollection<Report> Reports {get; set;}
     = new List<Report>();
+
+    public virtual ICollection<Vehicle> Vehicles {get; set;}
+    = new List<Vehicle>();
 }
 
