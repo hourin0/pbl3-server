@@ -13,16 +13,19 @@ public class VehicleController : ControllerBase {
     [HttpGet("{id}")]
     public async Task<ActionResult<Models.Vehicle>> Get(string id)
     {
-        var type = await _db.Vehicles.FindAsync(id);
-        if (type != null)
-            return Ok(type);
+        var veh = await IncludeVehicles()
+            .FirstOrDefaultAsync(v => v.Id == id);
+        if (veh != null)
+            return Ok(veh);
         return NotFound();
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Vehicle>>> Get()
     {
-        return Ok(await _db.Set<Models.Vehicle>().ToListAsync());
+        var list = await IncludeVehicles()
+            .ToListAsync();
+        return Ok(list);
     }
 
     [HttpDelete("{id}")]
@@ -73,6 +76,12 @@ public class VehicleController : ControllerBase {
 
         return NoContent();
     }
+
+    private IQueryable<Models.Vehicle> IncludeVehicles()
+        => _db.Vehicles
+            .Include(v => v.Brand)
+            .Include(v => v.Owner)
+            .Include(v => v.Type);
 
     private async Task<bool> VehicleExists(string id)
         => await _db.Vehicles.AnyAsync(e => e.Id == id);
