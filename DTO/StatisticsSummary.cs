@@ -9,7 +9,7 @@ public class StatisticSummary {
 }
 
 public class DateRangeQuery {
-    required public DateOnly StartDate { get; set; }
-    required public DateOnly EndDate { get; set; }
+    required public DateTime StartDate { get; set; }
+    required public DateTime EndDate { get; set; }
 }
 

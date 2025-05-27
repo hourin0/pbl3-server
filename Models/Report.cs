@@ -5,11 +5,11 @@ public class Report {
         Closed, // Da nop tien.
     };
 
-    required public int Id {get; set;}
+    public int Id {get; set;}
     required public string PersonId {get; set;}
     required public string PoliceId {get; set;}
     required public string VehicleId {get; set;}
-    required public DateOnly NgayLap {get; set;}
+    required public DateTime NgayLap {get; set;}
     required public string DiaDiem {get; set;}
     required public Status TrangThai {get; set;}
     public int TongPhat {get; set;}
