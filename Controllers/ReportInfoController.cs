@@ -104,7 +104,12 @@ public class ReportInfoController : ControllerBase {
     private IQueryable<Models.ReportInfo> IncludeReportInfos()
         => _db.ReportInfos
             .Include(r => r.Violation)
-            .Include(r => r.Report);
+            .Include(r => r.Report)
+                .ThenInclude(r => r.Person)
+            .Include(r => r.Report)
+                .ThenInclude(r => r.Vehicle)
+            .Include(r => r.Report)
+                .ThenInclude(r => r.Police);
 
     private async Task<bool> ReportInfoExists(
         int reportId,
