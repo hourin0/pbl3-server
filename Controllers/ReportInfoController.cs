@@ -10,13 +10,19 @@ public class ReportInfoController : ControllerBase {
         _db = db;
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> Get()
+        => Ok(await IncludeReportInfos().ToListAsync());
+
     [HttpGet("{reportId}/{violationId}")]
     public async Task<ActionResult<Models.ReportInfo>> Get(
         int reportId,
         int violationId)
     {
-        var reportInfo = await _db.ReportInfos
-            .FindAsync(reportId, violationId);
+        var reportInfo = await IncludeReportInfos()
+            .FirstOrDefaultAsync(p =>
+                p.ReportId == reportId &&
+                p.ViolationId == violationId);
         if (reportInfo != null)
             return Ok(reportInfo);
         return NotFound();
@@ -26,7 +32,7 @@ public class ReportInfoController : ControllerBase {
     public async Task<ActionResult<IEnumerable<Models.ReportInfo>>>
         GetByReport(int reportId)
     {
-        var reportInfos = await _db.ReportInfos
+        var reportInfos = await IncludeReportInfos()
             .Where(ri => ri.ReportId == reportId)
             .ToListAsync();
 
@@ -40,7 +46,7 @@ public class ReportInfoController : ControllerBase {
     public async Task<ActionResult<IEnumerable<Models.ReportInfo>>>
         GetByViolation(int violationId)
     {
-        var reportInfos = await _db.ReportInfos
+        var reportInfos = await IncludeReportInfos()
             .Where(ri => ri.ViolationId == violationId)
             .ToListAsync();
 
@@ -48,12 +54,6 @@ public class ReportInfoController : ControllerBase {
             return Ok(reportInfos);
 
         return NotFound();
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> Get()
-    {
-        return Ok(await _db.Set<Models.ReportInfo>().ToListAsync());
     }
 
     [HttpPost]
@@ -100,6 +100,11 @@ public class ReportInfoController : ControllerBase {
 
         return NotFound();
     }
+
+    private IQueryable<Models.ReportInfo> IncludeReportInfos()
+        => _db.ReportInfos
+            .Include(r => r.Violation)
+            .Include(r => r.Report);
 
     private async Task<bool> ReportInfoExists(
         int reportId,

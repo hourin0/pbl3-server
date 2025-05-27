@@ -3,7 +3,7 @@ public class ReportInfo {
     required public int ReportId {get; set;}
     required public int ViolationId {get; set;}
 
-    required public Report Report {get; set;}
-    required public Violation Violation {get; set;}
+    public Report? Report {get; set;}
+    public Violation? Violation {get; set;}
 }
 
