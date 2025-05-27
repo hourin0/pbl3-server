@@ -1,4 +1,5 @@
 using pbl3;
+using System.Text.Json.Serialization;
 
 string? mode = Environment.GetEnvironmentVariable("HR_DB_MODE");
 if (mode == "seed") {
@@ -18,7 +19,10 @@ builder.Services.AddDbContext<ToLam>();
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.ReferenceHandler =
+        ReferenceHandler.IgnoreCycles);
 
 // Add CORS
 builder.Services.AddCors(options =>
