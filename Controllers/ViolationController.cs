@@ -81,6 +81,17 @@ public class ViolationController : ControllerBase {
         return NotFound();
     }
 
+    [HttpGet("search/{term}")]
+    public async Task<ActionResult<IEnumerable<Models.Violation>>> Search(string term)
+    {
+        if (string.IsNullOrWhiteSpace(term))
+            return await Get();
+            
+        return Ok(await _db.Violations
+            .Where(v => v.MoTa.Contains(term) || v.Id.ToString().Contains(term))
+            .ToListAsync());
+    }
+
     private async Task<bool> ViolationExists(int id)
     {
         return await _db.Violations.AnyAsync(e => e.Id == id);

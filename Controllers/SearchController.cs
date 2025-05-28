@@ -57,5 +57,34 @@ public class SearchController : ControllerBase
             .ToListAsync();
     }
 
+    [HttpGet("person/details/{cccd}")]
+    public async Task<ActionResult<object>> GetPersonDetails(string cccd)
+    {
+        if (string.IsNullOrWhiteSpace(cccd))
+            return BadRequest("CCCD cannot be empty");
+            
+        var person = await _db.People
+            .Include(p => p.Vehicles)
+                .ThenInclude(v => v.Brand)
+            .Include(p => p.Vehicles)
+                .ThenInclude(v => v.Type)
+            .FirstOrDefaultAsync(p => p.CCCD == cccd);
+        
+        if (person == null)
+            return NotFound("Person not found");
+        
+        return Ok(new {
+            person.CCCD,
+            person.HoTen,
+            person.DiaChi,
+            person.SDT,
+            Vehicles = person.Vehicles.Select(v => new {
+                v.Id, 
+                BrandName = v.Brand?.Ten, 
+                TypeName = v.Type?.Ten
+            }).ToList()
+        });
+    }
+
     private ToLam _db;
 }
