@@ -53,31 +53,31 @@ public class VehicleController : ControllerBase {
             nameof(Get),
             new { id = vehicle.Id }, vehicle
         );
-    }    [HttpPut("{id}")]
+    }
+
+    [HttpPut("{id}")]
     public async Task<IActionResult> Put(
         string id,
         Models.Vehicle vehicle)
     {
         // Cho phép thay đổi ID (biển số xe)
-        if (id != vehicle.Id)
-        {
+        if (id != vehicle.Id) {
             // Tìm xe hiện tại theo ID cũ
             var existingVehicle = await _db.Vehicles.FindAsync(id);
             if (existingVehicle == null)
                 return NotFound();
-            
+
             // Kiểm tra xem ID mới đã tồn tại chưa
             if (await VehicleExists(vehicle.Id))
                 return BadRequest("Biển số xe mới đã tồn tại trong hệ thống.");
-                
+
             // Xóa bản ghi cũ
             _db.Vehicles.Remove(existingVehicle);
-            
+
             // Thêm bản ghi mới với ID mới
             _db.Vehicles.Add(vehicle);
         }
-        else
-        {
+        else {
             // ID không thay đổi, cập nhật bình thường
             _db.Entry(vehicle).State = EntityState.Modified;
         }
