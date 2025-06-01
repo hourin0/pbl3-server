@@ -41,29 +41,10 @@ public class PersonController : ControllerBase {
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(string id, Models.Person p)
     {
-        // Cho phép thay đổi CCCD
         if (id != p.CCCD)
-        {
-            // Tìm người hiện tại theo CCCD cũ
-            var existingPerson = await _db.People.FindAsync(id);
-            if (existingPerson == null)
-                return NotFound();
+            return BadRequest();
 
-            // Kiểm tra xem CCCD mới đã tồn tại chưa
-            if (await PersonExists(p.CCCD))
-                return BadRequest("CCCD/CMND mới đã tồn tại trong hệ thống.");
-
-            // Xóa bản ghi cũ
-            _db.People.Remove(existingPerson);
-
-            // Thêm bản ghi mới với CCCD mới
-            _db.People.Add(p);
-        }
-        else
-        {
-            // CCCD không thay đổi, cập nhật bình thường
-            _db.Entry(p).State = EntityState.Modified;
-        }
+        _db.Entry(p).State = EntityState.Modified;
 
         try {
             await _db.SaveChangesAsync();
