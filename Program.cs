@@ -50,7 +50,7 @@ builder.Services
         ValidAudience = "pbl3",
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes("pbl3-jwt-key")
+            Encoding.UTF8.GetBytes("pbl3-jwt-key-miyu-saki-miyako-moe")
         ),
         ValidateLifetime = true,
     };

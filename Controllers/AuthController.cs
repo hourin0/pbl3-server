@@ -70,7 +70,7 @@ public class AuthController : ControllerBase {
 
         var key = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(
-                "pbl3-kwt-key"
+                "pbl3-jwt-key-miyu-saki-miyako-moe"
             )
         );
 
