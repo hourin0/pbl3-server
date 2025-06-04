@@ -1,5 +1,8 @@
 using pbl3;
 using System.Text.Json.Serialization;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 
 string? mode = Environment.GetEnvironmentVariable("HR_DB_MODE");
 if (mode == "seed") {
@@ -36,6 +39,23 @@ builder.Services.AddCors(options =>
         });
 });
 
+builder.Services
+    .AddAuthentication("Bearer")
+    .AddJwtBearer("Bearer", option =>
+{
+    option.TokenValidationParameters = new TokenValidationParameters {
+        ValidateIssuer = true,
+        ValidIssuer = "HOURIN",
+        ValidateAudience = true,
+        ValidAudience = "pbl3",
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes("pbl3-jwt-key")
+        ),
+        ValidateLifetime = true,
+    };
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -47,6 +67,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("AllowAll");
 app.MapControllers();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();
 
