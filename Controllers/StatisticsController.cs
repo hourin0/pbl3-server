@@ -97,7 +97,100 @@ public class StatisticsController : ControllerBase {
         }
 
         return Ok(result);
+    }    [HttpPost("reports-by-filters")]
+    public async Task<ActionResult<IEnumerable<Models.Report>>>
+        GetReportsByFilters(ReportFilterQuery query)
+    {
+        var reportsQuery = _db.Reports
+            .Include(r => r.Person)
+            .Include(r => r.Police)
+                .ThenInclude(p => p.Person)
+            .Include(r => r.Vehicle)
+            .AsQueryable();
+
+        // Lọc theo ngày tháng
+        if (query.StartDate.HasValue)
+        {
+            reportsQuery = reportsQuery.Where(r => r.NgayLap >= query.StartDate.Value);
+        }
+
+        if (query.EndDate.HasValue)
+        {
+            reportsQuery = reportsQuery.Where(r => r.NgayLap <= query.EndDate.Value);
+        }
+
+        // Lọc theo trạng thái thanh toán
+        if (query.PaymentStatus.HasValue)
+        {
+            reportsQuery = reportsQuery.Where(r => r.TrangThai == query.PaymentStatus.Value);
+        }
+
+        var reports = await reportsQuery
+            .OrderByDescending(r => r.NgayLap)
+            .ToListAsync();
+
+        return Ok(reports);
     }
+
+    [HttpPost("statistics-by-filters")]
+    public async Task<ActionResult<FilteredStatistics>>
+        GetStatisticsByFilters(ReportFilterQuery query)
+    {
+        var reportsQuery = _db.Reports.AsQueryable();
+
+        // Lọc theo ngày tháng
+        if (query.StartDate.HasValue)
+        {
+            reportsQuery = reportsQuery.Where(r => r.NgayLap >= query.StartDate.Value);
+        }
+
+        if (query.EndDate.HasValue)
+        {
+            reportsQuery = reportsQuery.Where(r => r.NgayLap <= query.EndDate.Value);
+        }
+
+        // Lọc theo trạng thái thanh toán
+        if (query.PaymentStatus.HasValue)
+        {
+            reportsQuery = reportsQuery.Where(r => r.TrangThai == query.PaymentStatus.Value);
+        }
+
+        var reports = await reportsQuery.ToListAsync();
+        var reportIds = reports.Select(r => r.Id).ToList();
+        
+        var violations = await _db.ReportInfos
+            .Where(ri => reportIds.Contains(ri.ReportId))
+            .CountAsync();
+
+        return Ok(new FilteredStatistics
+        {
+            TotalReports = reports.Count,
+            PaidReports = reports.Count(r => r.TrangThai == Models.Report.Status.Closed),
+            UnpaidReports = reports.Count(r => r.TrangThai == Models.Report.Status.Open),
+            TotalFineAmount = reports.Sum(r => r.TongPhat),
+            TotalViolations = violations,
+            StartDate = query.StartDate,
+            EndDate = query.EndDate,
+            PaymentStatus = query.PaymentStatus
+        });
+    }
+
+    [HttpGet("test-data")]
+    public async Task<ActionResult> GetTestData()
+    {
+        var reportsCount = await _db.Reports.CountAsync();
+        var peopleCount = await _db.People.CountAsync();
+        var policeCount = await _db.Polices.CountAsync();
+        var vehiclesCount = await _db.Vehicles.CountAsync();
+        
+        return Ok(new {
+            ReportsCount = reportsCount,
+            PeopleCount = peopleCount,
+            PoliceCount = policeCount,
+            VehiclesCount = vehiclesCount
+        });
+    }
+
 
     private ToLam _db;
 }
