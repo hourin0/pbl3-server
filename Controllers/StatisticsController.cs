@@ -110,28 +110,7 @@ public class StatisticsController : ControllerBase {
             .Include(r => r.Vehicle)
             .AsQueryable();
 
-        // Lọc theo ngày tháng
-        if (query.StartDate.HasValue)
-        {
-            reportsQuery = reportsQuery.Where(r =>
-                r.NgayLap >= query.StartDate
-            );
-        }
-
-        if (query.EndDate.HasValue)
-        {
-            reportsQuery = reportsQuery.Where(r =>
-                r.NgayLap <= query.EndDate
-            );
-        }
-
-        // Lọc theo trạng thái thanh toán
-        if (query.PaymentStatus.HasValue)
-        {
-            reportsQuery = reportsQuery.Where(r =>
-                r.TrangThai == query.PaymentStatus
-            );
-        }
+        reportsQuery = ApplyFilters(reportsQuery, query);
 
         var reports = await reportsQuery
             .OrderByDescending(r => r.NgayLap)
@@ -144,30 +123,7 @@ public class StatisticsController : ControllerBase {
     public async Task<ActionResult<FilteredStatistics>>
         GetStatisticsByFilters(ReportFilterQuery query)
     {
-        var reportsQuery = _db.Reports.AsQueryable();
-
-        // Lọc theo ngày tháng
-        if (query.StartDate.HasValue)
-        {
-            reportsQuery = reportsQuery.Where(r =>
-                r.NgayLap >= query.StartDate
-            );
-        }
-
-        if (query.EndDate.HasValue)
-        {
-            reportsQuery = reportsQuery.Where(r =>
-                r.NgayLap <= query.EndDate
-            );
-        }
-
-        // Lọc theo trạng thái thanh toán
-        if (query.PaymentStatus.HasValue)
-        {
-            reportsQuery = reportsQuery.Where(r =>
-                r.TrangThai == query.PaymentStatus.Value
-            );
-        }
+        var reportsQuery = ApplyFilters(_db.Reports.AsQueryable(), query);
 
         var reports = await reportsQuery.ToListAsync();
         var reportIds = reports.Select(r => r.Id).ToList();
@@ -191,6 +147,28 @@ public class StatisticsController : ControllerBase {
             EndDate = query.EndDate,
             PaymentStatus = query.PaymentStatus
         });
+    }
+
+    public IQueryable<Models.Report> ApplyFilters(
+        IQueryable<Models.Report> reports,
+        ReportFilterQuery f)
+    {
+        if (f.StartDate.HasValue)
+            reports = reports.Where(r =>
+                r.NgayLap >= f.StartDate
+            );
+
+        if (f.EndDate.HasValue)
+            reports = reports.Where(r =>
+                r.NgayLap <= f.EndDate
+            );
+
+        if (f.PaymentStatus.HasValue)
+            reports = reports.Where(r =>
+                r.TrangThai == f.PaymentStatus
+            );
+
+        return reports;
     }
 
     [HttpGet("test-data")]
