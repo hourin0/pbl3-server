@@ -97,7 +97,9 @@ public class StatisticsController : ControllerBase {
         }
 
         return Ok(result);
-    }    [HttpPost("reports-by-filters")]
+    }
+
+    [HttpPost("reports-by-filters")]
     public async Task<ActionResult<IEnumerable<Models.Report>>>
         GetReportsByFilters(ReportFilterQuery query)
     {
@@ -111,18 +113,24 @@ public class StatisticsController : ControllerBase {
         // Lọc theo ngày tháng
         if (query.StartDate.HasValue)
         {
-            reportsQuery = reportsQuery.Where(r => r.NgayLap >= query.StartDate.Value);
+            reportsQuery = reportsQuery.Where(r =>
+                r.NgayLap >= query.StartDate
+            );
         }
 
         if (query.EndDate.HasValue)
         {
-            reportsQuery = reportsQuery.Where(r => r.NgayLap <= query.EndDate.Value);
+            reportsQuery = reportsQuery.Where(r =>
+                r.NgayLap <= query.EndDate
+            );
         }
 
         // Lọc theo trạng thái thanh toán
         if (query.PaymentStatus.HasValue)
         {
-            reportsQuery = reportsQuery.Where(r => r.TrangThai == query.PaymentStatus.Value);
+            reportsQuery = reportsQuery.Where(r =>
+                r.TrangThai == query.PaymentStatus
+            );
         }
 
         var reports = await reportsQuery
@@ -141,23 +149,29 @@ public class StatisticsController : ControllerBase {
         // Lọc theo ngày tháng
         if (query.StartDate.HasValue)
         {
-            reportsQuery = reportsQuery.Where(r => r.NgayLap >= query.StartDate.Value);
+            reportsQuery = reportsQuery.Where(r =>
+                r.NgayLap >= query.StartDate
+            );
         }
 
         if (query.EndDate.HasValue)
         {
-            reportsQuery = reportsQuery.Where(r => r.NgayLap <= query.EndDate.Value);
+            reportsQuery = reportsQuery.Where(r =>
+                r.NgayLap <= query.EndDate
+            );
         }
 
         // Lọc theo trạng thái thanh toán
         if (query.PaymentStatus.HasValue)
         {
-            reportsQuery = reportsQuery.Where(r => r.TrangThai == query.PaymentStatus.Value);
+            reportsQuery = reportsQuery.Where(r =>
+                r.TrangThai == query.PaymentStatus.Value
+            );
         }
 
         var reports = await reportsQuery.ToListAsync();
         var reportIds = reports.Select(r => r.Id).ToList();
-        
+
         var violations = await _db.ReportInfos
             .Where(ri => reportIds.Contains(ri.ReportId))
             .CountAsync();
@@ -165,8 +179,12 @@ public class StatisticsController : ControllerBase {
         return Ok(new FilteredStatistics
         {
             TotalReports = reports.Count,
-            PaidReports = reports.Count(r => r.TrangThai == Models.Report.Status.Closed),
-            UnpaidReports = reports.Count(r => r.TrangThai == Models.Report.Status.Open),
+            PaidReports = reports.Count(r =>
+                r.TrangThai == Models.Report.Status.Closed
+            ),
+            UnpaidReports = reports.Count(r =>
+                r.TrangThai == Models.Report.Status.Open
+            ),
             TotalFineAmount = reports.Sum(r => r.TongPhat),
             TotalViolations = violations,
             StartDate = query.StartDate,
@@ -182,7 +200,7 @@ public class StatisticsController : ControllerBase {
         var peopleCount = await _db.People.CountAsync();
         var policeCount = await _db.Polices.CountAsync();
         var vehiclesCount = await _db.Vehicles.CountAsync();
-        
+
         return Ok(new {
             ReportsCount = reportsCount,
             PeopleCount = peopleCount,
@@ -190,7 +208,6 @@ public class StatisticsController : ControllerBase {
             VehiclesCount = vehiclesCount
         });
     }
-
 
     private ToLam _db;
 }
