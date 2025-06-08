@@ -149,7 +149,7 @@ public class StatisticsController : ControllerBase {
         });
     }
 
-    public IQueryable<Models.Report> ApplyFilters(
+    private IQueryable<Models.Report> ApplyFilters(
         IQueryable<Models.Report> reports,
         ReportFilterQuery f)
     {
