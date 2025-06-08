@@ -11,8 +11,9 @@ public class ReportInfoController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> Get()
-        => Ok(await IncludeReportInfos().ToListAsync());
+    public async Task<ActionResult<IEnumerable<Dto.ReportDto>>>
+        Get()
+        => Ok(await ToReportDto(IncludeReportInfos()));
 
     [HttpGet("{reportId}/{violationId}")]
     public async Task<ActionResult<Models.ReportInfo>> Get(
@@ -29,29 +30,31 @@ public class ReportInfoController : ControllerBase {
     }
 
     [HttpGet("report/{reportId}")]
-    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>>
+    public async Task<ActionResult<IEnumerable<Dto.ReportDto>>>
         GetByReport(int reportId)
     {
-        var reportInfos = await IncludeReportInfos()
-            .Where(ri => ri.ReportId == reportId)
-            .ToListAsync();
+        var reportInfos = IncludeReportInfos()
+            .Where(ri => ri.ReportId == reportId);
 
-        if (reportInfos.Any())
-            return Ok(reportInfos);
+        var result = await ToReportDto(reportInfos);
+
+        if (result != null)
+            return Ok(result);
 
         return NotFound();
     }
 
     [HttpGet("violation/{violationId}")]
-    public async Task<ActionResult<IEnumerable<Models.ReportInfo>>>
+    public async Task<ActionResult<IEnumerable<Dto.ReportDto>>>
         GetByViolation(int violationId)
     {
-        var reportInfos = await IncludeReportInfos()
-            .Where(ri => ri.ViolationId == violationId)
-            .ToListAsync();
+        var reportInfos = IncludeReportInfos()
+            .Where(ri => ri.ViolationId == violationId);
 
-        if (reportInfos.Any())
-            return Ok(reportInfos);
+        var result = await ToReportDto(reportInfos);
+
+        if (result != null)
+            return Ok(result);
 
         return NotFound();
     }
@@ -110,6 +113,41 @@ public class ReportInfoController : ControllerBase {
                 .ThenInclude(r => r.Vehicle)
             .Include(r => r.Report)
                 .ThenInclude(r => r.Police);
+
+    private async Task<Dto.ReportDto?> ToReportDto(
+        IQueryable<Models.ReportInfo> inf)
+    {
+        if (inf.Count() == 0)
+            return null;
+
+        var first = (await inf.FirstAsync()).Report;
+
+        if (first == null)
+            throw new ArgumentNullException();
+
+        Models.Person person = first.Person!;
+        Models.Vehicle vehicle = first.Vehicle!;
+        Models.Police police = first.Police!;
+
+        // Cleaning unused and duplicated info.
+        foreach (var rinf in inf) {
+            if (rinf.Report == null)
+                throw new ArgumentNullException();
+
+            rinf.Report.Police = null;
+            rinf.Report.Person = null;
+            rinf.Report.Vehicle = null;
+            rinf.Violation.ReportInfos = null;
+        }
+
+        return new Dto.ReportDto {
+            Infos = await inf.ToListAsync(),
+            Person = person,
+            Police = police,
+            Vehicle = vehicle,
+            TongPhat = first.TongPhat,
+        };
+    }
 
     private async Task<bool> ReportInfoExists(
         int reportId,
