@@ -81,12 +81,30 @@ public class ViolationController : ControllerBase {
         return NotFound();
     }
 
+    [HttpGet("fine/{violation}/{vehicle}")]
+    public async Task<ActionResult<int>> GetFine(
+        int violation,
+        int vehicle)
+    {
+        var vio = await _db.Violations.FirstAsync(v => v.Id == violation);
+        if (vio == null)
+            return NotFound();
+
+        var veh = await _db.Types.FirstAsync(t => t.Id == vehicle);
+        if (veh == null)
+            return NotFound();
+
+        int fine = vio.MucPhat;
+        return Ok(fine * veh.Id);
+    }
+
     [HttpGet("search/{term}")]
-    public async Task<ActionResult<IEnumerable<Models.Violation>>> Search(string term)
+    public async Task<ActionResult<IEnumerable<Models.Violation>>> Search(
+        string term)
     {
         if (string.IsNullOrWhiteSpace(term))
             return await Get();
-            
+
         return Ok(await _db.Violations
             .Where(v => v.MoTa.Contains(term) || v.Id.ToString().Contains(term))
             .ToListAsync());
