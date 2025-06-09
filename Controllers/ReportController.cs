@@ -5,9 +5,12 @@ namespace pbl3.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class ReportController : ControllerBase {
-    public ReportController(ToLam db)
+    public ReportController(
+        ToLam db,
+        Services.FineCalculatorService fine)
     {
         _db = db;
+        _fine = fine;
     }
 
     [HttpPost]
@@ -21,6 +24,33 @@ public class ReportController : ControllerBase {
             nameof(Get),
             new { id = report.Id }, report
         );
+    }
+
+    [HttpGet("pleasecalculate/{id}")]
+    public async Task<int> CalculateFine(int id)
+    {
+        var report = await _db.Reports
+            .Include(r => r.Vehicle)
+            .FirstAsync(r => r.Id == id);
+        if (report == null)
+            return 0;
+
+        var infos = await _db.ReportInfos
+            .Where(r => r.ReportId == id)
+            .Include(r => r.Violation)
+            .ToListAsync();
+        if (infos == null || !infos.Any())
+            return 0;
+
+        var total = 0;
+        foreach (var info in infos) {
+            total += await _fine.GetFineForViolation(
+                info.ViolationId,
+                report.Vehicle!.TypeId
+            );
+        }
+
+        return total;
     }
 
     [HttpPut("{id}")]
@@ -136,4 +166,5 @@ public class ReportController : ControllerBase {
     }
 
     private ToLam _db;
+    private Services.FineCalculatorService _fine;
 }
