@@ -18,6 +18,7 @@ if (mode == "seed") {
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ToLam>();
+builder.Services.AddScoped<pbl3.Services.FineCalculatorService>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
