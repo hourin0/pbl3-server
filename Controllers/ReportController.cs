@@ -35,6 +35,9 @@ public class ReportController : ControllerBase {
         if (report == null)
             return 0;
 
+        if (report.TongPhat > 0)
+            return report.TongPhat;
+
         var infos = await _db.ReportInfos
             .Where(r => r.ReportId == id)
             .Include(r => r.Violation)
@@ -49,6 +52,9 @@ public class ReportController : ControllerBase {
                 report.Vehicle!.TypeId
             );
         }
+
+        report.TongPhat = total;
+        await _db.SaveChangesAsync();
 
         return total;
     }
