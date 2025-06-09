@@ -11,11 +11,13 @@ public class FineCalculatorService {
         int violation,
         int vehicle)
     {
-        var vio = await _db.Violations.FirstAsync(v => v.Id == violation);
+        var vio = await _db.Violations
+            .FirstOrDefaultAsync(v => v.Id == violation);
         if (vio == null)
             return -1;
 
-        var veh = await _db.Types.FirstAsync(t => t.Id == vehicle);
+        var veh = await _db.Types
+            .FirstOrDefaultAsync(t => t.Id == vehicle);
         if (veh == null)
             return -1;
 
