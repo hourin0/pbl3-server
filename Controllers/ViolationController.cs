@@ -5,9 +5,10 @@ namespace pbl3.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class ViolationController : ControllerBase {
-    public ViolationController(ToLam db)
+    public ViolationController(ToLam db, Services.FineCalculatorService fine)
     {
         _db = db;
+        _fine = fine;
     }
 
     [HttpGet("{id}")]
@@ -86,16 +87,12 @@ public class ViolationController : ControllerBase {
         int violation,
         int vehicle)
     {
-        var vio = await _db.Violations.FirstAsync(v => v.Id == violation);
-        if (vio == null)
+        var res = await _fine.GetFineForViolation(
+            violation,
+            vehicle);
+        if (res == -1)
             return NotFound();
-
-        var veh = await _db.Types.FirstAsync(t => t.Id == vehicle);
-        if (veh == null)
-            return NotFound();
-
-        int fine = vio.MucPhat;
-        return Ok(fine * veh.Id);
+        return res;
     }
 
     [HttpGet("search/{term}")]
@@ -116,4 +113,5 @@ public class ViolationController : ControllerBase {
     }
 
     private ToLam _db;
+    private Services.FineCalculatorService _fine;
 }
