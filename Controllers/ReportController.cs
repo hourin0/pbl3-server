@@ -11,19 +11,28 @@ public class ReportController : ControllerBase {
     {
         _db = db;
         _fine = fine;
-    }
-
-    [HttpPost]
+    }    [HttpPost]
     public async Task<ActionResult<Models.Report>> Post(
         Models.Report report)
     {
-        _db.Reports.Add(report);
-        await _db.SaveChangesAsync();
+        try
+        {
+            // Log incoming data for debugging
+            Console.WriteLine($"Creating report: PersonId={report.PersonId}, PoliceId={report.PoliceId}, VehicleId={report.VehicleId}, DiaDiem='{report.DiaDiem}', NgayLap={report.NgayLap}");
+            
+            _db.Reports.Add(report);
+            await _db.SaveChangesAsync();
 
-        return CreatedAtAction(
-            nameof(Get),
-            new { id = report.Id }, report
-        );
+            return CreatedAtAction(
+                nameof(Get),
+                new { id = report.Id }, report
+            );
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error creating report: {ex.Message}");
+            return BadRequest(new { Error = ex.Message });
+        }
     }
 
     [HttpGet("pleasecalculate/{id}")]
