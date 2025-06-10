@@ -19,7 +19,7 @@ public class ReportController : ControllerBase {
         {
             // Log incoming data for debugging
             Console.WriteLine($"Creating report: PersonId={report.PersonId}, PoliceId={report.PoliceId}, VehicleId={report.VehicleId}, DiaDiem='{report.DiaDiem}', NgayLap={report.NgayLap}");
-            
+
             _db.Reports.Add(report);
             await _db.SaveChangesAsync();
 
@@ -76,6 +76,9 @@ public class ReportController : ControllerBase {
         if (id != report.Id)
             return BadRequest();
 
+        if (report.TrangThai == Models.Report.Status.Closed)
+            if (report.NgayNopPhat == null)
+                report.NgayNopPhat = DateTime.Now;
         _db.Entry(report).State = EntityState.Modified;
 
         try {
@@ -165,6 +168,7 @@ public class ReportController : ControllerBase {
             return BadRequest(new { Message = "Report is already paid" });
 
         report.TrangThai = Models.Report.Status.Closed;
+        report.NgayNopPhat = DateTime.Now;
         await _db.SaveChangesAsync();
 
         return Ok(new { Message = "Payment successful", Report = report });
