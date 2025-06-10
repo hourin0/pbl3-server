@@ -16,10 +16,17 @@ public class MiyakoController : ControllerBase {
     [HttpGet("purge")]
     public async Task<int> PurgeReports()
     {
-        int count = 0;
+        var orphaned = await _db.Reports
+            .Where(r =>
+                !_db.ReportInfos.Any(ri =>
+                    ri.ReportId == r.Id))
+            .ToListAsync();
 
-        // Remove Reports without associated ReportInfo here.
-
+        int count = orphaned.Count();
+        if (count > 0) {
+            _db.Reports.RemoveRange(orphaned);
+            await _db.SaveChangesAsync();
+        }
         return count;
     }
 
