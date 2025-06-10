@@ -80,6 +80,7 @@ public class ReportController : ControllerBase {
 
         try {
             await _db.SaveChangesAsync();
+            await CalculateFine(id);
         }
         catch (DbUpdateConcurrencyException) {
             if (!await ReportExists(id))
