@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using pbl3.Dto;
 
 namespace pbl3.Controllers;
 [ApiController]
@@ -12,56 +11,13 @@ public class ReportController : ControllerBase {
     {
         _db = db;
         _fine = fine;
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Models.Report>>> Get()
-    {
-        var reports = await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-                .ThenInclude(p => p.Person)
-            .Include(r => r.Vehicle)
-            .Include(r => r.ReportInfos)
-            .ToListAsync();
-            
-        return Ok(reports);
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Models.Report>> Get(int id)
-    {
-        var report = await _db.Reports
-            .Include(r => r.Person)
-            .Include(r => r.Police)
-                .ThenInclude(p => p.Person)
-            .Include(r => r.Vehicle)
-                .ThenInclude(v => v.Brand)
-            .Include(r => r.Vehicle)
-                .ThenInclude(v => v.Type)
-            .Include(r => r.ReportInfos)
-                .ThenInclude(ri => ri.Violation)
-            .FirstOrDefaultAsync(r => r.Id == id);
-            
-        if (report == null)
-            return NotFound();
-            
-        return Ok(report);
     }    [HttpPost]
-    public async Task<ActionResult<Models.Report>> Post(ReportCreateDto dto)
+    public async Task<ActionResult<Models.Report>> Post(
+        Models.Report report)
     {
         try
         {
-            var report = new Models.Report {
-                PersonId = dto.PersonId,
-                PoliceId = dto.PoliceId,
-                VehicleId = dto.VehicleId,
-                NgayLap = dto.NgayLap,
-                DiaDiem = dto.DiaDiem,
-                TrangThai = dto.TrangThai,
-                TongPhat = dto.TongPhat
-            };
-
+            // Log incoming data for debugging
             Console.WriteLine($"Creating report: PersonId={report.PersonId}, PoliceId={report.PoliceId}, VehicleId={report.VehicleId}, DiaDiem='{report.DiaDiem}', NgayLap={report.NgayLap}");
             
             _db.Reports.Add(report);
@@ -69,8 +25,7 @@ public class ReportController : ControllerBase {
 
             return CreatedAtAction(
                 nameof(Get),
-                new { id = report.Id }, 
-                report
+                new { id = report.Id }, report
             );
         }
         catch (Exception ex)
@@ -111,17 +66,17 @@ public class ReportController : ControllerBase {
         await _db.SaveChangesAsync();
 
         return total;
-    }    [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, ReportUpdateDto dto)
-    {
-        var report = await _db.Reports.FindAsync(id);
-        if (report == null)
-            return NotFound();
+    }
 
-        report.NgayLap = dto.NgayLap;
-        report.DiaDiem = dto.DiaDiem;
-        report.TrangThai = dto.TrangThai;
-        report.TongPhat = dto.TongPhat;
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Put(
+        int id,
+        Models.Report report)
+    {
+        if (id != report.Id)
+            return BadRequest();
+
+        _db.Entry(report).State = EntityState.Modified;
 
         try {
             await _db.SaveChangesAsync();
@@ -146,35 +101,51 @@ public class ReportController : ControllerBase {
             _db.Reports.Remove(report);
             await _db.SaveChangesAsync();
             return NoContent();
-        }        return NotFound();
-    }    [HttpGet("status/{status}")]
+        }
+
+        return NotFound();
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Models.Report>> Get(int id)
+    {
+        var report = await IncludeReports()
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (report != null)
+            return Ok(report);
+        return NotFound();
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Models.Report>>> Get()
+        => Ok(await IncludeReports().ToListAsync());
+
+    [HttpGet("status/{status}")]
     public async Task<ActionResult<IEnumerable<Models.Report>>>
         GetByStatus(Models.Report.Status status)
     {
-        var reports = await IncludeReports()
+        return Ok(await IncludeReports()
             .Where(r => r.TrangThai == status)
-            .ToListAsync();
-        return Ok(reports);
+            .ToListAsync());
     }
 
     [HttpGet("person/{personId}")]
     public async Task<ActionResult<IEnumerable<Models.Report>>>
         GetByPerson(string personId)
     {
-        var reports = await IncludeReports()
+        return Ok(await IncludeReports()
             .Where(r => r.PersonId == personId)
-            .ToListAsync();
-        return Ok(reports);
+            .ToListAsync());
     }
 
     [HttpGet("police/{policeId}")]
     public async Task<ActionResult<IEnumerable<Models.Report>>>
         GetByPolice(string policeId)
     {
-        var reports = await IncludeReports()
+        return Ok(await IncludeReports()
             .Where(r => r.PoliceId == policeId)
-            .ToListAsync();
-        return Ok(reports);
+            .ToListAsync());
     }
 
     public class PaymentRequest

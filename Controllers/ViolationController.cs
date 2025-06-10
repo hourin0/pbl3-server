@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using pbl3.Dto;
 
 namespace pbl3.Controllers;
 [ApiController]
@@ -10,19 +9,12 @@ public class ViolationController : ControllerBase {
     {
         _db = db;
         _fine = fine;
-    }    [HttpGet("{id}")]
+    }
+
+    [HttpGet("{id}")]
     public async Task<ActionResult<Models.Violation>> Get(int id)
     {
-        var violation = await _db.Violations
-            .Include(v => v.ReportInfos)
-                .ThenInclude(ri => ri.Report)
-                    .ThenInclude(r => r.Person)
-            .Include(v => v.ReportInfos)
-                .ThenInclude(ri => ri.Report)
-                    .ThenInclude(r => r.Police)
-                        .ThenInclude(p => p.Person)
-            .FirstOrDefaultAsync(v => v.Id == id);
-            
+        var violation = await _db.Violations.FindAsync(id);
         if (violation != null)
             return Ok(violation);
         return NotFound();
@@ -31,35 +23,31 @@ public class ViolationController : ControllerBase {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Violation>>> Get()
     {
-        var violations = await _db.Violations.ToListAsync();
-        return Ok(violations);
-    }    [HttpPost]
-    public async Task<ActionResult<Models.Violation>> Post(ViolationCreateDto dto)
-    {
-        var violation = new Models.Violation {
-            MoTa = dto.MoTa,
-            MucPhat = dto.MucPhat,
-            DiemTru = dto.DiemTru
-        };
+        return Ok(await _db.Set<Models.Violation>().ToListAsync());
+    }
 
+    [HttpPost]
+    public async Task<ActionResult<Models.Violation>> Post(
+        Models.Violation violation)
+    {
         _db.Violations.Add(violation);
         await _db.SaveChangesAsync();
 
         return CreatedAtAction(
             nameof(Get),
-            new { id = violation.Id }, 
-            violation
+            new { id = violation.Id }, violation
         );
-    }[HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, ViolationUpdateDto dto)
-    {
-        var violation = await _db.Violations.FindAsync(id);
-        if (violation == null)
-            return NotFound();
+    }
 
-        violation.MoTa = dto.MoTa;
-        violation.MucPhat = dto.MucPhat;
-        violation.DiemTru = dto.DiemTru;
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Put(int id, Models.Violation violation)
+    {
+        if (id != violation.Id)
+        {
+            return BadRequest();
+        }
+
+        _db.Entry(violation).State = EntityState.Modified;
 
         try
         {
@@ -105,18 +93,18 @@ public class ViolationController : ControllerBase {
         if (res == -1)
             return NotFound();
         return res;
-    }    [HttpGet("search/{term}")]
+    }
+
+    [HttpGet("search/{term}")]
     public async Task<ActionResult<IEnumerable<Models.Violation>>> Search(
         string term)
     {
         if (string.IsNullOrWhiteSpace(term))
             return await Get();
 
-        var violations = await _db.Violations
+        return Ok(await _db.Violations
             .Where(v => v.MoTa.Contains(term) || v.Id.ToString().Contains(term))
-            .ToListAsync();
-            
-        return Ok(violations);
+            .ToListAsync());
     }
 
     private async Task<bool> ViolationExists(int id)

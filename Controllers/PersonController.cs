@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using pbl3.Dto;
 
 namespace pbl3.Controllers;
 [ApiController]
@@ -9,54 +8,43 @@ public class PersonController : ControllerBase {
     public PersonController(ToLam db)
     {
         _db = db;
-    }    [HttpGet("{id}")]
+    }
+
+    [HttpGet("{id}")]
     public async Task<ActionResult<Models.Person>> Get(string id)
     {
-        var person = await _db.People
-            .Include(p => p.Vehicles)
-                .ThenInclude(v => v.Brand)
-            .Include(p => p.Vehicles)
-                .ThenInclude(v => v.Type)
-            .Include(p => p.Reports)
-                .ThenInclude(r => r.Police)
-                    .ThenInclude(po => po.Person)
-            .FirstOrDefaultAsync(p => p.CCCD == id);
-            
+        var person = await _db.People.FindAsync(id);
         if (person != null)
             return Ok(person);
         return NotFound();
-    }[HttpGet]
+    }
+
+    [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Person>>> Get()
     {
-        return Ok(await _db.People.ToListAsync());
-    }    [HttpPost]
-    public async Task<ActionResult<Models.Person>> Post(PersonCreateDto dto)
-    {
-        var person = new Models.Person {
-            CCCD = dto.CCCD,
-            HoTen = dto.HoTen,
-            DiaChi = dto.DiaChi,
-            SDT = dto.SDT
-        };
+        return Ok(await _db.Set<Models.Person>().ToListAsync());
+    }
 
-        _db.People.Add(person);
+    [HttpPost]
+    public async Task<ActionResult<Models.Person>> Post(
+        Models.Person p)
+    {
+        _db.People.Add(p);
         await _db.SaveChangesAsync();
 
         return CreatedAtAction(
             nameof(Get),
-            new { id = person.CCCD }, 
-            person
+            new { id = p.CCCD }, p
         );
-    }[HttpPut("{id}")]
-    public async Task<IActionResult> Put(string id, PersonUpdateDto dto)
-    {
-        var person = await _db.People.FindAsync(id);
-        if (person == null)
-            return NotFound();
+    }
 
-        person.HoTen = dto.HoTen;
-        person.DiaChi = dto.DiaChi;
-        person.SDT = dto.SDT;
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Put(string id, Models.Person p)
+    {
+        if (id != p.CCCD)
+            return BadRequest();
+
+        _db.Entry(p).State = EntityState.Modified;
 
         try {
             await _db.SaveChangesAsync();
