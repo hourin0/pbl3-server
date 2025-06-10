@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using pbl3.Dto;
 
 namespace pbl3.Controllers;
 [ApiController]
@@ -8,46 +9,56 @@ public class PoliceController : ControllerBase {
     public PoliceController(ToLam db)
     {
         _db = db;
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<Models.Police>> Get()
-        => Ok(await IncludePolices().ToListAsync());
-
-    [HttpGet("{id}")]
+    }    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Models.Police>>> Get()
+    {
+        return Ok(await IncludePolices().ToListAsync());
+    }    [HttpGet("{id}")]
     public async Task<ActionResult<Models.Police>> Get(string id)
     {
         var police = await IncludePolices()
+            .Include(p => p.Reports)
+                .ThenInclude(r => r.Person)
+            .Include(p => p.Reports)
+                .ThenInclude(r => r.Vehicle)
             .FirstOrDefaultAsync(p => p.Id == id);
+            
         if (police != null)
             return Ok(police);
         return NotFound();
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.Police>> Post(
-        Models.Police police)
+    public async Task<ActionResult<PoliceDto>> Post(PoliceCreateDto dto)
     {
+        var police = new Models.Police {
+            Id = dto.Id,
+            CapBac = dto.CapBac,
+            SoThe = dto.SoThe,
+            DonVi = dto.DonVi,
+            Pass = dto.Pass
+        };
+
         _db.Polices.Add(police);
         await _db.SaveChangesAsync();
 
         return CreatedAtAction(
             nameof(Get),
-            new { id = police.Id }, police
+            new { id = police.Id }, 
+            police.ToDto()
         );
-    }
-
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Put(
-        string id,
-        Models.Police police)
+    }    [HttpPut("{id}")]
+    public async Task<IActionResult> Put(string id, PoliceUpdateDto dto)
     {
-        if (id != police.Id)
-        {
-            return BadRequest();
-        }
+        var police = await _db.Polices.FindAsync(id);
+        if (police == null)
+            return NotFound();
 
-        _db.Entry(police).State = EntityState.Modified;
+        police.CapBac = dto.CapBac;
+        police.SoThe = dto.SoThe;
+        police.DonVi = dto.DonVi;
+        if (!string.IsNullOrEmpty(dto.Pass))
+            police.Pass = dto.Pass;
 
         try {
             await _db.SaveChangesAsync();

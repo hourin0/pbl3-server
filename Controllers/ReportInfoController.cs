@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using pbl3.Dto;
 
 namespace pbl3.Controllers;
 [ApiController]
@@ -8,11 +9,12 @@ public class ReportInfoController : ControllerBase {
     public ReportInfoController(ToLam db)
     {
         _db = db;
-    }
-
-    [HttpGet]
+    }    [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.ReportInfo>>> Get()
-        => Ok(await IncludeReportInfos().ToListAsync());
+    {
+        var reportInfos = await IncludeReportInfos().ToListAsync();
+        return Ok(reportInfos);
+    }
 
     [HttpGet("{reportId}/{violationId}")]
     public async Task<ActionResult<Models.ReportInfo>> Get(
@@ -45,8 +47,7 @@ public class ReportInfoController : ControllerBase {
     [HttpGet("violation/{violationId}")]
     public async Task<ActionResult<IEnumerable<Models.ReportInfo>>>
         GetByViolation(int violationId)
-    {
-        var reportInfos = await IncludeReportInfos()
+    {        var reportInfos = await IncludeReportInfos()
             .Where(ri => ri.ViolationId == violationId)
             .ToListAsync();
 
@@ -57,9 +58,13 @@ public class ReportInfoController : ControllerBase {
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.ReportInfo>> Post(
-        Models.ReportInfo reportInfo)
+    public async Task<ActionResult<Models.ReportInfo>> Post(ReportInfoCreateDto dto)
     {
+        var reportInfo = new Models.ReportInfo {
+            ReportId = dto.ReportId,
+            ViolationId = dto.ViolationId
+        };
+
         _db.ReportInfos.Add(reportInfo);
 
         try {

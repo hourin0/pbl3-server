@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using pbl3.Dto;
 
 namespace pbl3.Controllers;
 [ApiController]
@@ -8,44 +9,39 @@ public class VehicleController : ControllerBase {
     public VehicleController(ToLam db)
     {
         _db = db;
-    }
-
-    [HttpGet("{id}")]
+    }    [HttpGet("{id}")]
     public async Task<ActionResult<Models.Vehicle>> Get(string id)
     {
-        var veh = await IncludeVehicles()
+        var vehicle = await IncludeVehicles()
+            .Include(v => v.Reports)
+                .ThenInclude(r => r.Person)
+            .Include(v => v.Reports)
+                .ThenInclude(r => r.Police)
+                    .ThenInclude(p => p.Person)
             .FirstOrDefaultAsync(v => v.Id == id);
-        if (veh != null)
-            return Ok(veh);
+            
+        if (vehicle != null)
+            return Ok(vehicle);
         return NotFound();
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Models.Vehicle>>> Get()
     {
-        var list = await IncludeVehicles()
-            .ToListAsync();
-        return Ok(list);
-    }
-
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(string id)
-    {
-        var type = await _db.Vehicles.FindAsync(id);
-
-        if (type != null) {
-            _db.Vehicles.Remove(type);
-            await _db.SaveChangesAsync();
-            return NoContent();
-        }
-
-        return NotFound();
+        var vehicles = await IncludeVehicles().ToListAsync();
+        return Ok(vehicles);
     }
 
     [HttpPost]
-    public async Task<ActionResult<Models.Vehicle>> Post(
-        Models.Vehicle vehicle)
+    public async Task<ActionResult<Models.Vehicle>> Post(VehicleCreateDto dto)
     {
+        var vehicle = new Models.Vehicle {
+            Id = dto.Id,
+            BrandId = dto.BrandId,
+            TypeId = dto.TypeId,
+            OwnerId = dto.OwnerId
+        };
+
         _db.Vehicles.Add(vehicle);
         await _db.SaveChangesAsync();
 
