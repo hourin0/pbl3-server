@@ -54,17 +54,32 @@ public class ReportInfoController : ControllerBase {
             return Ok(reportInfos);
 
         return NotFound();
-    }
-
-    [HttpPost]
+    }    [HttpPost]
     public async Task<ActionResult<Models.ReportInfo>> Post(
         Models.ReportInfo reportInfo)
     {
-        _db.ReportInfos.Add(reportInfo);
-
-        try {
+        try
+        {
+            Console.WriteLine($"Creating ReportInfo: ReportId={reportInfo.ReportId}, ViolationId={reportInfo.ViolationId}");
+            
+            _db.ReportInfos.Add(reportInfo);
             await _db.SaveChangesAsync();
-        } catch (DbUpdateException) {
+            
+            Console.WriteLine($"ReportInfo created successfully: ReportId={reportInfo.ReportId}, ViolationId={reportInfo.ViolationId}");
+            
+            return CreatedAtAction(
+                nameof(Get),
+                new {
+                    reportId = reportInfo.ReportId,
+                    violationId = reportInfo.ViolationId
+                },
+                reportInfo
+            );
+        }
+        catch (DbUpdateException ex)
+        {
+            Console.WriteLine($"DbUpdateException in ReportInfo creation: {ex.Message}");
+            
             var exists = await ReportInfoExists(
                 reportInfo.ReportId,
                 reportInfo.ViolationId);
@@ -73,15 +88,11 @@ public class ReportInfoController : ControllerBase {
             else
                 throw;
         }
-
-        return CreatedAtAction(
-            nameof(Get),
-            new {
-                reportId = reportInfo.ReportId,
-                violationId = reportInfo.ViolationId
-            },
-            reportInfo
-        );
+        catch (Exception ex)
+        {
+            Console.WriteLine($"General exception in ReportInfo creation: {ex.Message}");
+            return BadRequest(new { Error = ex.Message });
+        }
     }
 
     [HttpDelete("{reportId}/{violationId}")]
