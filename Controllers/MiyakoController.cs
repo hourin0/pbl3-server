@@ -33,9 +33,31 @@ public class MiyakoController : ControllerBase {
     [HttpGet("recalc")]
     public async Task<int> RecalcFine()
     {
-        int count = 0;
+        var reports = await _db.Reports
+            .Include(r => r.Vehicle)
+            .ToListAsync();
 
-        // Recalulate fine amount for all reports here.
+        int count = reports.Count();
+
+        foreach (var report in reports) {
+            var infos = await _db.ReportInfos
+                .Where(r => r.ReportId == report.Id)
+                .Include(r => r.Violation)
+                .ToListAsync();
+            if (infos == null || !infos.Any())
+                continue;
+
+            var total = 0;
+            foreach (var info in infos)
+                total += await _fine.GetFineForViolation(
+                    info.ViolationId,
+                    report.Vehicle!.TypeId
+                );
+            report.TongPhat = total;
+        }
+
+        if (count > 0)
+            await _db.SaveChangesAsync();
 
         return count;
     }
